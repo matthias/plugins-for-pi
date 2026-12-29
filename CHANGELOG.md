@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.1]
+
+The repository is now github.com/matthias/plugins-for-pi. The old address leads there.
+
 ## [0.3.0]
 
 The directory has a new name and address: plugins-for-pi.directory. Older versions keep working for now, please update.

@@ -9,12 +9,12 @@ Find, check and install plugins from [plugins-for-pi.directory](https://plugins-
 In Pi Roam, open **Plugins**, choose **Add plugin** and paste:
 
 ```
-git:github.com/matthias/pi-roam-plugin-directory
+git:github.com/matthias/plugins-for-pi
 ```
 
 Or copy this into a chat in Pi:
 
-> Look up this Pi Roam plugin: git:github.com/matthias/pi-roam-plugin-directory
+> Look up this Pi Roam plugin: git:github.com/matthias/plugins-for-pi
 > Tell me what it does and what it can reach. Install it only after I say yes.
 
 ## What it does
