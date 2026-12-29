@@ -1,9 +1,18 @@
 // roam-test: keeps no state
 // The server part: the owner's answer about counting (kept), the directory for the owner's page and for the agents'
 // tools, and the tools' switches. All requests to pi-roam-plugins.sh start here.
-import { allow, constant, defineFacet, deny, method, obj, type PiRoamPrincipal } from "@earendil-works/pi-roam/v1";
+import {
+	allow,
+	constant,
+	contribute,
+	defineFacet,
+	deny,
+	method,
+	obj,
+	type PiRoamPrincipal,
+} from "@earendil-works/pi-roam/v1";
 import { switchesValue } from "@earendil-works/pi-roam/v1/harness";
-import { admitOwner, ServerRuntime } from "@earendil-works/pi-roam/v1/server";
+import { admitOwner, Http, ServerRuntime } from "@earendil-works/pi-roam/v1/server";
 import { serveToolSwitches } from "@earendil-works/pi-roam/v1/server/harness";
 import { AgentDirectory, Directory, DirectoryTools, Share, TOOLS } from "./contract.ts";
 import { discard, download } from "./download.ts";
@@ -27,6 +36,10 @@ const Store = directoryPlugin.local("store", {
 const Switches = directoryPlugin.thingValue(DirectoryTools, "switches", switchesValue(TOOLS));
 
 export default defineFacet((host) => {
+	// the map is the site's own page in a frame
+	contribute(host, directoryPlugin.id("map-frame"), (self) =>
+		self.contribute(Http, { csp: { "frame-src": [new URL(site.SITE).origin] } }),
+	);
 	serveToolSwitches(host, DirectoryTools, TOOLS, Switches);
 	host.serve(Store, (_params, self) => {
 		const doc = self.document(AnswerDoc);

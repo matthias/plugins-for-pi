@@ -25,6 +25,30 @@
 	display: grid;
 	gap: 0.75rem;
 }
+.find {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+}
+.find > :first-child {
+	flex: 1;
+}
+.map {
+	box-sizing: border-box;
+	block-size: 100%;
+	min-block-size: 24rem;
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	gap: 0.5rem;
+	padding: 0.5rem;
+}
+.map iframe {
+	inline-size: 100%;
+	block-size: 100%;
+	border: 0;
+	border-radius: 0.75rem;
+	background: #09090c;
+}
 .field {
 	font-size: 1rem;
 }

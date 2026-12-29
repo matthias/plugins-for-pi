@@ -17,7 +17,10 @@ function preview(): { site?: unknown; key?: unknown } {
 }
 const early = preview();
 const said = (x: unknown) => (typeof x === "string" && x !== "" ? x : undefined);
-const SITE = (process.env.PI_PLUGINS_SITE ?? said(early.site) ?? "https://pi-roam-plugins.sh").replace(/\/$/, "");
+export const SITE = (process.env.PI_PLUGINS_SITE ?? said(early.site) ?? "https://pi-roam-plugins.sh").replace(
+	/\/$/,
+	"",
+);
 const KEY = process.env.PI_PLUGINS_KEY ?? said(early.key);
 const HEADERS: Record<string, string> = {
 	"user-agent": "pi-plugin-directory",
@@ -38,7 +41,7 @@ const words = (x: unknown, max: number): string[] =>
 const text = (x: unknown, max = 300): string => (typeof x === "string" ? x.slice(0, max) : "");
 const maybe = (x: unknown, max = 300): string | null => (typeof x === "string" && x !== "" ? x.slice(0, max) : null);
 const whole = (x: unknown): number => (typeof x === "number" && Number.isFinite(x) ? Math.trunc(x) : 0);
-/** An address people may open: https only. */
+/** An address people may open: web pages only. */
 const address = (x: unknown): string | null =>
 	typeof x === "string" && /^https?:\/\/[^\s]+$/.test(x) ? x.slice(0, 500) : null;
 /** The drawing of an icon: path commands and numbers, nothing else. */
@@ -107,6 +110,7 @@ export async function start(): Promise<Start> {
 			plugins: whole(l.plugins),
 		})),
 		featured: rows(x.featured, 12),
+		map: `${SITE}/map?in=pi`,
 	};
 	kept = { at: Date.now(), start: answer };
 	return answer;

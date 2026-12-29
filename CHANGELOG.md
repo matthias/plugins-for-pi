@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.0]
+
+The map of all plugins inside Pi. A plugin chosen on it opens in the app, ready to install.
+
 ## [0.1.0]
 
 First version: search, categories, topics, details with the basic checks, installing and removing, two tools for agents.

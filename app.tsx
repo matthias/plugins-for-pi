@@ -44,8 +44,9 @@ export function useOwner(): boolean {
 	return me?.kind === "person" && me.owner;
 }
 
-/** The address names the plugin on screen (`author/name`), or the topic (`~topic/id`), so the browser's Back works. */
+/** The address names the plugin on screen (`author/name`), or the topic (`~topic/id`) or the map, so the browser's Back works. */
 const TOPIC = "~topic/";
+const MAP = "~map/all";
 export const directoryRoute: RouteShape<string> = {
 	parse: ([author, name, ...inner]) =>
 		author === undefined
@@ -102,7 +103,8 @@ function Browse(props: {
 }) {
 	const { dir, control, sources, share, route } = props;
 	const topic = route.value.startsWith(TOPIC) ? route.value.slice(TOPIC.length) : "";
-	const id = topic === "" ? route.value : "";
+	const onMap = route.value === MAP;
+	const id = topic === "" && !onMap ? route.value : "";
 	const { t } = useMessages(messages);
 	const load = useAction(dir);
 	const next = useAction(dir);
@@ -162,10 +164,10 @@ function Browse(props: {
 	useEffect(() => run.current(ask), [ask]);
 	// a topic comes from the address; a plugin on screen leaves what lies under it alone
 	useEffect(() => {
-		if (id !== "") return;
+		if (id !== "" || onMap) return;
 		if (topic !== "") setTyped("");
 		setAsk((a) => (a.list === topic ? a : topic === "" ? { ...a, list: "" } : { ...START, list: topic }));
-	}, [id, topic]);
+	}, [id, onMap, topic]);
 	const leaveTopic = useRef(() => {});
 	useLayoutEffect(() => {
 		leaveTopic.current = () => {
@@ -196,10 +198,11 @@ function Browse(props: {
 	const show = (row: Row) => {
 		const pane = scroller(root.current);
 		if (id === "") kept.scroll = pane?.scrollTop ?? 0;
+		kept.fromMap = false;
 		setOpen({ row });
 		route.go(row.id);
 	};
-	const back = () => route.go(ask.list === "" ? "" : TOPIC + ask.list);
+	const back = () => route.go(kept.fromMap && !onMap ? MAP : ask.list === "" ? "" : TOPIC + ask.list);
 	useLayoutEffect(() => {
 		scroller(root.current)?.scrollTo(0, id === "" ? kept.scroll : 0);
 	}, [id]);
@@ -246,8 +249,37 @@ function Browse(props: {
 		<PluginRow act={act(row)} key={row.id} onOpen={() => show(row)} picture={pictures.of(row.pic)} row={row} />
 	);
 	const fresh = ask.q === "" && ask.topic === "" && ask.list === "" && ask.sort === "best";
+	const toMap = () => {
+		kept.scroll = scroller(root.current)?.scrollTop ?? 0;
+		route.go(MAP);
+	};
 	const source = job && sources.find((s) => (s.plugins as readonly string[]).includes(job.row.name));
 
+	if (onMap)
+		return (
+			<div className={styles.map} data-plugin-directory="" ref={root}>
+				<div>
+					<Button density="compact" hierarchy="tertiary" iconStart={<ArrowBackIcon />} onClick={back}>
+						{t("back")}
+					</Button>
+				</div>
+				<ErrorLine text={load.error} />
+				{start === undefined ? (
+					load.error === undefined ? (
+						<Text className={styles.quiet}>{t("loading")}</Text>
+					) : null
+				) : (
+					<SpaceMap
+						address={start.map}
+						onOpen={(one) => {
+							kept.fromMap = true;
+							route.go(one);
+						}}
+						title={t("mapTitle")}
+					/>
+				)}
+			</div>
+		);
 	return (
 		<div className={styles.app} data-plugin-directory="" ref={root}>
 			{id !== "" && open === undefined ? (
@@ -279,15 +311,20 @@ function Browse(props: {
 			) : (
 				<>
 					<div className={styles.head}>
-						<Search
-							aria-label={t("searchHint")}
-							autoFocus
-							className={styles.field}
-							maxLength={300}
-							onChange={(e) => setTyped(e.currentTarget.value)}
-							placeholder={t("searchHint")}
-							value={typed}
-						/>
+						<div className={styles.find}>
+							<Search
+								aria-label={t("searchHint")}
+								autoFocus
+								className={styles.field}
+								maxLength={300}
+								onChange={(e) => setTyped(e.currentTarget.value)}
+								placeholder={t("searchHint")}
+								value={typed}
+							/>
+							<Button hierarchy="secondary" onClick={toMap}>
+								{t("map")}
+							</Button>
+						</div>
 						<div className={styles.topics}>
 							<Topic
 								on={ask.topic === "" && ask.list === ""}
@@ -454,6 +491,38 @@ function Browse(props: {
 				/>
 			) : null}
 		</div>
+	);
+}
+
+/** The site's map in a frame: the page of another origin, which only says what was chosen on it. */
+function SpaceMap(props: { readonly address: string; readonly title: string; readonly onOpen: (id: string) => void }) {
+	const { address, title, onOpen } = props;
+	const frame = useRef<HTMLIFrameElement>(null);
+	const [src] = useState(() => address + (kept.map ? `#${kept.map}` : ""));
+	const open = useRef(onOpen);
+	useLayoutEffect(() => {
+		open.current = onOpen;
+	});
+	useEffect(() => {
+		const origin = new URL(address).origin;
+		const hear = (e: MessageEvent) => {
+			if (e.origin !== origin || e.source !== frame.current?.contentWindow) return;
+			const said = e.data as { readonly at?: unknown; readonly open?: unknown } | null;
+			if (typeof said?.at === "string") kept.map = said.at.slice(0, 200);
+			if (typeof said?.open === "string" && /^[\w.-]{1,100}\/[\w.-]{1,100}$/.test(said.open))
+				open.current(said.open);
+		};
+		globalThis.addEventListener("message", hear);
+		return () => globalThis.removeEventListener("message", hear);
+	}, [address]);
+	return (
+		<iframe
+			ref={frame}
+			referrerPolicy="no-referrer"
+			sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+			src={src}
+			title={title}
+		/>
 	);
 }
 

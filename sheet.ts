@@ -46,6 +46,10 @@ export const kept: {
 	start?: Start;
 	open?: Opened;
 	scroll: number;
+	/** What was chosen on the map, `author/name` or `@author`. */
+	map?: string;
+	/** Whether the plugin on screen was opened from the map. */
+	fromMap?: boolean;
 	pictures: Map<string, string>;
 } = {
 	scroll: 0,
