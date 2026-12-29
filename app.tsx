@@ -132,7 +132,8 @@ export function BarSearch(props: {
 	readonly value: string;
 	readonly onChange: (words: string) => void;
 	readonly onSubmit: () => void;
-	readonly onMap?: () => void;
+	/** List or Map was pressed. */
+	readonly onLeave?: () => void;
 	readonly focus?: boolean;
 	/** Which of the two is on screen, if one is. */
 	readonly shows?: "list" | "map" | undefined;
@@ -161,6 +162,7 @@ export function BarSearch(props: {
 					className={styles.view}
 					hierarchy="secondary"
 					href={href(DIRECTORY_PAGE)}
+					onClick={props.onLeave}
 				>
 					{t("list")}
 				</ButtonLink>
@@ -169,7 +171,7 @@ export function BarSearch(props: {
 					className={styles.view}
 					hierarchy="secondary"
 					href={href(MAP_PAGE)}
-					onClick={props.onMap}
+					onClick={props.onLeave}
 				>
 					{t("map")}
 				</ButtonLink>
@@ -217,7 +219,7 @@ function Browse(props: {
 	const spin = useRef<SVGSVGElement>(null);
 	const upNext = useRef<readonly Row[] | undefined>(undefined);
 	const turning = useRef(false);
-	const dealt = useRef(false);
+	const dealt = useRef<string | undefined>(undefined);
 	const [tops, setTops] = useState(kept.tops ?? []);
 	const topics = useAction(dir);
 	const narrow = useNarrowViewport();
@@ -450,39 +452,37 @@ function Browse(props: {
 			{ transform: ["rotateX(0)", "rotateX(180deg)"] },
 			{ duration: calm ? 0 : 420, easing: "ease" },
 		);
+		const cards = [...(cardsRef.current?.children ?? [])];
+		const row = [...(four ?? start.featured.slice(0, 4))];
 		await Promise.all(
-			[...(cardsRef.current?.children ?? [])].map(
-				(c, i) =>
-					c.animate(calm ? FADE : TURN, {
-						duration: 170,
-						delay: calm ? 0 : i * 55,
-						easing: "ease-in",
-						fill: "forwards",
-					}).finished,
-			),
-		).catch(() => {});
-		turning.current = false;
-		dealt.current = true;
-		kept.four = next;
-		setFour(next);
+			cards.map(async (c, i) => {
+				const old = c.animate(calm ? FADE : TURN, {
+					duration: 150,
+					delay: calm ? 0 : i * 70,
+					easing: "ease-in",
+					fill: "forwards",
+				});
+				await old.finished.catch(() => {});
+				// each one shows its new side as soon as it stands on edge, so the row is never empty
+				const fresh = next[i];
+				if (fresh !== undefined) row[i] = fresh;
+				if (i === cards.length - 1) turning.current = false;
+				dealt.current = fresh?.id;
+				kept.four = [...row];
+				setFour(kept.four);
+			}),
+		);
 	};
 	useLayoutEffect(() => {
-		if (!dealt.current || four === undefined) return;
-		dealt.current = false;
+		const c = cardsRef.current?.querySelector(`[data-card="${CSS.escape(dealt.current ?? "")}"]`);
+		if (!c || four === undefined) return;
+		dealt.current = undefined;
 		const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-		[...(cardsRef.current?.children ?? [])].forEach((c, i) => {
-			c.animate(calm ? FADE : TURN, {
-				duration: 260,
-				delay: calm ? 0 : i * 55,
-				easing: "ease-in",
-				direction: "reverse",
-				fill: "backwards",
-			});
-		});
+		c.animate(calm ? FADE : TURN, { duration: 230, easing: "ease-in", direction: "reverse" });
 	}, [four]);
 	// the next four are chosen, and their pictures fetched, before anybody asks
 	useEffect(() => {
-		if (start === undefined) return;
+		if (start === undefined || turning.current) return;
 		const now = four ?? start.featured.slice(0, 4);
 		for (const p of now) kept.seen.add(p.id);
 		const every = [...start.featured, ...start.picks];
@@ -528,7 +528,7 @@ function Browse(props: {
 				setTyped(words);
 				toResults();
 			}}
-			onMap={keepPlace}
+			onLeave={keepPlace}
 			onSubmit={toResults}
 			shows={onMap ? "map" : id === "" && topic === "" ? "list" : undefined}
 			value={typed}

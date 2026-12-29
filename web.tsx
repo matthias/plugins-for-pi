@@ -78,6 +78,10 @@ function OnPluginsPage() {
 		return (
 			<BarSearch
 				onChange={setWords}
+				onLeave={() => {
+					if (words.trim() !== "") askFor(words.trim());
+					setWords("");
+				}}
 				onSubmit={() => {
 					askFor(words.trim());
 					setWords("");

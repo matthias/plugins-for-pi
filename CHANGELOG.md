@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.4]
+
+“List” and “Map” on Pi’s Plugins page take the typed words along. On “Shuffle” each card shows its new side right away, so the row is never empty.
+
 ## [0.2.3]
 
 “List” next to “Map” in the header, and a clearer text in the search field. The map wears the colours of Pi’s theme and uses the whole window. Its tour starts somewhere else each time. The featured plugins turn over like cards on “Shuffle”. Views change softly, and the picture of a plugin glides to its place.
