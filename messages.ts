@@ -99,8 +99,9 @@ export const messages = directoryPlugin.messages({
 		removeTitle: (what: string) => `Remove ${what}?`,
 		removeText: "Its plugins stop. What they saved stays.",
 		removeMany: (names: string) => `It came together with others, which go too: ${names}.`,
+		privacy: "Privacy",
 		independent:
-			"pi-roam-plugins.sh is independent and not made by Earendil. Searches go there without your name and aren’t stored. The map is a page of the site and loads in your browser when you open it.",
+			"is independent and not made by Earendil. Searches go there without your name and aren’t stored. The map is a page of the site and loads in your browser when you open it.",
 		toolsNote:
 			"Agents can search pi-roam-plugins.sh for plugins and read about them. They can’t install with these tools.",
 		toolsHidden: "Disabled here: agents here and below can’t search the directory.",

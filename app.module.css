@@ -441,3 +441,9 @@ img.thumb {
 		transform: scale(1.03);
 	}
 }
+.site {
+	color: var(--semantic-color-text-link);
+}
+.site:hover {
+	text-decoration: underline;
+}

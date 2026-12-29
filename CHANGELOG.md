@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.5]
+
+The site’s name at the bottom of the start page is a link, and one to its privacy page stands beside it.
+
 ## [0.2.4]
 
 “List” and “Map” on Pi’s Plugins page take the typed words along. On “Shuffle” each card shows its new side right away, so the row is never empty.
