@@ -37,12 +37,12 @@
 	box-sizing: border-box;
 	block-size: 100%;
 	min-block-size: 24rem;
-	display: grid;
-	grid-template-rows: auto minmax(0, 1fr);
-	gap: 0.5rem;
-	padding: 0.5rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
 }
 .reload {
+	flex: 1;
 	display: grid;
 	place-content: center;
 	justify-items: center;
@@ -50,10 +50,12 @@
 }
 .map iframe {
 	inline-size: 100%;
-	block-size: 100%;
+	flex: 1;
+	min-block-size: 0;
 	border: 0;
-	border-radius: 0.75rem;
-	background: #09090c;
+	opacity: 0;
+	transition: opacity 0.35s ease;
+	background: var(--semantic-color-background-canvas);
 }
 .field {
 	font-size: 1rem;
@@ -172,6 +174,10 @@
 	align-items: center;
 	gap: 0.75rem;
 }
+.shuffle {
+	inline-size: 1.2em;
+	block-size: 1.2em;
+}
 .bar {
 	display: flex;
 	flex-wrap: wrap;
@@ -277,8 +283,9 @@
 	gap: 0.5rem;
 }
 .big {
-	max-inline-size: 100%;
-	max-block-size: 28rem;
+	inline-size: min(100%, 28rem * var(--shape, 1.6));
+	aspect-ratio: var(--shape, 1.6);
+	object-fit: cover;
 	justify-self: start;
 	border-radius: 0.75rem;
 	border: 1px solid var(--semantic-color-border-secondary);
@@ -394,12 +401,43 @@
 	position: absolute;
 	inset-inline: 0;
 	margin-inline: auto;
-	inline-size: min(38rem, 100vw - 24rem);
+	inline-size: min(42rem, 100vw - 22rem);
 	display: flex;
 	gap: 0.5rem;
 	align-items: center;
 }
+.view[aria-current] {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
 .barSearch > :first-child {
 	flex: 1;
 	min-inline-size: 0;
+}
+.map iframe[data-here] {
+	opacity: 1;
+}
+/* What arrives later fades in; "Loading" only shows if it takes a while. */
+.appear {
+	animation: appear 0.26s ease-out backwards;
+}
+.late {
+	animation: appear 0.2s ease-out 0.4s backwards;
+}
+.shot img,
+.thumb img,
+img.thumb {
+	animation: appear 0.26s ease-out backwards;
+}
+.shot img {
+	transition: transform 0.35s ease;
+}
+@keyframes appear {
+	from {
+		opacity: 0;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.card:hover .shot img {
+		transform: scale(1.03);
+	}
 }

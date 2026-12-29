@@ -22,7 +22,17 @@ import {
 	type ViewRoute,
 } from "@earendil-works/pi-roam/v1/web";
 import { PluginsApp, TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
-import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+	type ReactNode,
+	type Ref,
+	type RefObject,
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import styles from "./app.module.css";
 import { type Detail, Directory, DirectoryApp, type Row, type Sort, type Start } from "./contract.ts";
 import { InstallSheet, RemoveSheet } from "./install.tsx";
@@ -124,6 +134,8 @@ export function BarSearch(props: {
 	readonly onSubmit: () => void;
 	readonly onMap?: () => void;
 	readonly focus?: boolean;
+	/** Which of the two is on screen, if one is. */
+	readonly shows?: "list" | "map" | undefined;
 }) {
 	const { t } = useMessages(messages);
 	const href = useLinkHref();
@@ -144,7 +156,21 @@ export function BarSearch(props: {
 					placeholder={t("barHint")}
 					value={props.value}
 				/>
-				<ButtonLink hierarchy="secondary" href={href(MAP_PAGE)} onClick={props.onMap}>
+				<ButtonLink
+					aria-current={props.shows === "list" ? "page" : undefined}
+					className={styles.view}
+					hierarchy="secondary"
+					href={href(DIRECTORY_PAGE)}
+				>
+					{t("list")}
+				</ButtonLink>
+				<ButtonLink
+					aria-current={props.shows === "map" ? "page" : undefined}
+					className={styles.view}
+					hierarchy="secondary"
+					href={href(MAP_PAGE)}
+					onClick={props.onMap}
+				>
 					{t("map")}
 				</ButtonLink>
 			</form>
@@ -186,6 +212,12 @@ function Browse(props: {
 	const job = useJob();
 	const pictures = usePictures(dir);
 	const [four, setFour] = useState(kept.four);
+	const pressed = useRef<Element | null>(null);
+	const cardsRef = useRef<HTMLDivElement>(null);
+	const spin = useRef<SVGSVGElement>(null);
+	const upNext = useRef<readonly Row[] | undefined>(undefined);
+	const turning = useRef(false);
+	const dealt = useRef(false);
 	const [tops, setTops] = useState(kept.tops ?? []);
 	const topics = useAction(dir);
 	const narrow = useNarrowViewport();
@@ -292,13 +324,79 @@ function Browse(props: {
 		const pane = scroller(root.current);
 		if (id === "") kept.scroll = pane?.scrollTop ?? 0;
 		kept.fromMap = false;
+		glide.from = placeOf(pressed.current?.querySelector("img"), row.id);
 		setOpen({ row });
 		route.go(row.id);
 	};
-	const back = () => route.go(kept.fromMap && !onMap ? MAP : ask.list === "" ? "" : TOPIC + ask.list);
+	const back = () => {
+		glide.from = placeOf(root.current?.querySelector("[data-big]"), id);
+		route.go(kept.fromMap && !onMap ? MAP : ask.list === "" ? "" : TOPIC + ask.list);
+	};
 	useLayoutEffect(() => {
 		scroller(root.current)?.scrollTo(0, id === "" ? kept.scroll : 0);
 	}, [id]);
+	// a new view comes in softly, from the side it lies on; the picture that was pressed glides to its place in it
+	const view = route.value;
+	useLayoutEffect(() => {
+		const el = root.current;
+		const before = kept.view;
+		kept.view = view;
+		const from = glide.from;
+		glide.from = undefined;
+		if (el === null || before === view) return;
+		const deep = (v: string | undefined) => (v === undefined ? 0 : v !== "" && !v.startsWith("~") ? 1 : 0);
+		const way = deep(view) - deep(before);
+		const big = way > 0 ? el.querySelector("[data-big]") : null;
+		const parts = big === null ? [el] : [...(big.parentElement?.children ?? [])].filter((c) => c !== big);
+		const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+		for (const c of parts)
+			c.animate(
+				calm || view === MAP
+					? { opacity: [0, 1] }
+					: { opacity: [0, 1], transform: [`translateX(${way * 1.25}rem)`, "none"] },
+				{ duration: 240, easing: EASE },
+			);
+		const target =
+			way > 0
+				? big
+				: way < 0 && from !== undefined && innerWidth >= 768 // narrow, the cards sit in a strip that would cut it off
+					? [...el.querySelectorAll("[data-card] img")]
+							.filter((x) => x.closest("[data-card]")?.getAttribute("data-card") === from.id && inSight(x))
+							.map((x) => x.closest("[data-shot]") ?? x)[0]
+					: null;
+		if (!calm && target && from !== undefined && (way < 0 || from.id === id)) {
+			const to = target.getBoundingClientRect();
+			if (to.width > 0) {
+				// one scale for both sides, so the picture is cut, never squeezed
+				const by = Math.max(from.box.width / to.width, from.box.height / to.height);
+				const x = (to.width - from.box.width / by) / 2;
+				const y = (to.height - from.box.height / by) / 2;
+				target.animate(
+					{
+						transformOrigin: ["0 0", "0 0"],
+						transform: [
+							`translate(${from.box.left - to.left - x * by}px, ${from.box.top - to.top - y * by}px) scale(${by})`,
+							"none",
+						],
+						clipPath: [`inset(${y}px ${x}px round 0.75rem)`, "inset(0 round 0.75rem)"],
+						zIndex: [2, 2],
+						position: ["relative", "relative"],
+					},
+					{ duration: 320, easing: EASE },
+				);
+			}
+		}
+	}, [view, id]);
+	// other results fade in, but not while somebody types
+	const lastFound = useRef<{ readonly ask: Ask; readonly found: Shown } | undefined>(undefined);
+	const rowsRef = useRef<HTMLUListElement>(null);
+	useLayoutEffect(() => {
+		if (found === undefined) return;
+		const last = lastFound.current;
+		lastFound.current = { ask, found };
+		if (last !== undefined && last.found !== found && found.page === 1 && last.ask.q === ask.q)
+			rowsRef.current?.animate({ opacity: [0.2, 1] }, { duration: 220, easing: "ease-out" });
+	}, [found, ask]);
 	const read = useRef((_id: string) => {});
 	useLayoutEffect(() => {
 		read.current = (one) =>
@@ -342,26 +440,67 @@ function Browse(props: {
 		<PluginRow act={act(row)} key={row.id} onOpen={() => show(row)} picture={pictures.of(row.pic)} row={row} />
 	);
 	const fresh = ask.q === "" && ask.topic === "" && ask.list === "" && ask.sort === "best";
-	const shuffle = () => {
+	const shuffle = async () => {
+		const next = upNext.current;
+		if (start === undefined || next === undefined || turning.current) return;
+		// the four turn over like cards, one after the other; the next four are here already
+		const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+		turning.current = true;
+		spin.current?.animate(
+			{ transform: ["rotateX(0)", "rotateX(180deg)"] },
+			{ duration: calm ? 0 : 420, easing: "ease" },
+		);
+		await Promise.all(
+			[...(cardsRef.current?.children ?? [])].map(
+				(c, i) =>
+					c.animate(calm ? FADE : TURN, {
+						duration: 170,
+						delay: calm ? 0 : i * 55,
+						easing: "ease-in",
+						fill: "forwards",
+					}).finished,
+			),
+		).catch(() => {});
+		turning.current = false;
+		dealt.current = true;
+		kept.four = next;
+		setFour(next);
+	};
+	useLayoutEffect(() => {
+		if (!dealt.current || four === undefined) return;
+		dealt.current = false;
+		const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+		[...(cardsRef.current?.children ?? [])].forEach((c, i) => {
+			c.animate(calm ? FADE : TURN, {
+				duration: 260,
+				delay: calm ? 0 : i * 55,
+				easing: "ease-in",
+				direction: "reverse",
+				fill: "backwards",
+			});
+		});
+	}, [four]);
+	// the next four are chosen, and their pictures fetched, before anybody asks
+	useEffect(() => {
 		if (start === undefined) return;
-		for (const p of four ?? start.featured.slice(0, 4)) kept.seen.add(p.id);
+		const now = four ?? start.featured.slice(0, 4);
+		for (const p of now) kept.seen.add(p.id);
 		const every = [...start.featured, ...start.picks];
 		let rest = every.filter((p) => !kept.seen.has(p.id));
 		if (rest.length < 4) {
 			// all were shown: from the beginning, without the four on screen
-			kept.seen = new Set((four ?? []).map((p) => p.id));
+			kept.seen = new Set(now.map((p) => p.id));
 			rest = every.filter((p) => !kept.seen.has(p.id));
 		}
 		const next = mixed(rest).slice(0, 4);
-		kept.four = next;
-		setFour(next);
+		upNext.current = next.length > 0 ? next : undefined;
 		want(next.map((p) => p.pic));
-	};
-	const shots = (rows: readonly Row[]) => (
-		<div className={styles.cards}>
+	}, [start, four, want]);
+	const shots = (rows: readonly Row[], ref?: RefObject<HTMLDivElement | null>) => (
+		<div className={styles.cards} ref={ref}>
 			{rows.map((row) => (
-				<button className={styles.card} key={row.id} onClick={() => show(row)} type="button">
-					<span className={styles.shot}>
+				<button className={styles.card} data-card={row.id} key={row.id} onClick={() => show(row)} type="button">
+					<span className={styles.shot} data-shot="">
 						{pictures.of(row.pic) ? (
 							<img alt="" src={pictures.of(row.pic)} />
 						) : (
@@ -391,6 +530,7 @@ function Browse(props: {
 			}}
 			onMap={keepPlace}
 			onSubmit={toResults}
+			shows={onMap ? "map" : id === "" && topic === "" ? "list" : undefined}
 			value={typed}
 		/>
 	);
@@ -401,15 +541,17 @@ function Browse(props: {
 			<>
 				{bar}
 				<div className={styles.map} data-plugin-directory="" ref={root}>
-					<div>
-						<Button density="compact" hierarchy="tertiary" iconStart={<ArrowBackIcon />} onClick={back}>
-							{t("back")}
-						</Button>
-					</div>
+					{narrow ? (
+						<div>
+							<Button density="compact" hierarchy="tertiary" iconStart={<ArrowBackIcon />} onClick={back}>
+								{t("back")}
+							</Button>
+						</div>
+					) : null}
 					<ErrorLine text={load.error} />
 					{start === undefined ? (
 						load.error === undefined ? (
-							<Text className={styles.quiet}>{t("loading")}</Text>
+							<Text className={`${styles.quiet} ${styles.late}`}>{t("loading")}</Text>
 						) : null
 					) : (
 						<SpaceMap
@@ -427,7 +569,14 @@ function Browse(props: {
 	return (
 		<>
 			{bar}
-			<div className={styles.app} data-plugin-directory="" ref={root}>
+			<div
+				className={styles.app}
+				data-plugin-directory=""
+				onClickCapture={(e) => {
+					pressed.current = e.target instanceof Element ? e.target.closest("[data-card]") : null;
+				}}
+				ref={root}
+			>
 				{id !== "" && open === undefined ? (
 					<>
 						<div>
@@ -436,7 +585,9 @@ function Browse(props: {
 							</Button>
 						</div>
 						<ErrorLine text={load.error} />
-						{load.error === undefined ? <Text className={styles.quiet}>{t("loading")}</Text> : null}
+						{load.error === undefined ? (
+							<Text className={`${styles.quiet} ${styles.late}`}>{t("loading")}</Text>
+						) : null}
 					</>
 				) : open !== undefined ? (
 					<One
@@ -450,7 +601,7 @@ function Browse(props: {
 								? () => setJob({ kind: "remove", row: open.row, step: "new" })
 								: undefined
 						}
-						picture={open.detail && pictures.of(open.detail.picture)}
+						picture={(open.detail && pictures.of(open.detail.picture)) ?? pictures.of(open.row.pic)}
 						row={open.row}
 						similar={open.detail?.similar.map(card)}
 					/>
@@ -515,19 +666,19 @@ function Browse(props: {
 										<Button
 											density="compact"
 											hierarchy="tertiary"
-											iconStart={<ShuffleIcon />}
-											onClick={shuffle}
+											iconStart={<ShuffleIcon ref={spin} />}
+											onClick={() => void shuffle()}
 										>
 											{t("shuffle")}
 										</Button>
 									) : null}
 								</div>
-								{shots(four ?? start.featured.slice(0, 4))}
+								{shots(four ?? start.featured.slice(0, 4), cardsRef)}
 							</section>
 						) : null}
 						{fresh
 							? tops.map((x) => (
-									<section key={x.id}>
+									<section className={styles.appear} key={x.id}>
 										<div className={styles.bar}>
 											<Heading level={2} size={5}>
 												{x.title}
@@ -582,13 +733,15 @@ function Browse(props: {
 								) : null}
 							</div>
 							{found === undefined && load.error === undefined ? (
-								<Text className={styles.quiet}>{t("loading")}</Text>
+								<Text className={`${styles.quiet} ${styles.late}`}>{t("loading")}</Text>
 							) : null}
 							{found?.weak && found.plugins.length > 0 ? (
 								<Text className={styles.quiet}>{t("weak")}</Text>
 							) : null}
 							{found?.plugins.length === 0 ? <Text className={styles.quiet}>{t("none")}</Text> : null}
-							<ul className={styles.rows}>{found?.plugins.map(card)}</ul>
+							<ul className={styles.rows} ref={rowsRef}>
+								{found?.plugins.map(card)}
+							</ul>
 							{found?.more ? (
 								<Button
 									onClick={() =>
@@ -664,17 +817,89 @@ function Browse(props: {
 	);
 }
 
+/** What the map needs of Pi's theme, by the map's names. */
+const WORN = {
+	sky: "background-canvas",
+	pan: "background-surface",
+	ink: "text-primary",
+	ink2: "text-secondary",
+	link: "text-link",
+	btn: "background-fill-primary",
+	btni: "text-on-primary-fill",
+} as const;
+/** The theme's colours as they show now, `rrggbb` each; one that lets something shine through, over the background. */
+function colours(): Record<string, string> {
+	const probe = document.body.appendChild(document.createElement("i"));
+	const pen = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", {
+		willReadFrequently: true,
+	});
+	const read = (name: string) => {
+		probe.style.color = `var(--semantic-color-${name})`;
+		return getComputedStyle(probe).color;
+	};
+	const paper = read(WORN.sky);
+	const found: Record<string, string> = {};
+	for (const [k, name] of Object.entries(WORN)) {
+		if (pen === null) break;
+		for (const c of ["#000", paper, read(name)]) {
+			pen.fillStyle = c;
+			pen.fillRect(0, 0, 1, 1);
+		}
+		found[k] = [...pen.getImageData(0, 0, 1, 1).data.slice(0, 3)]
+			.map((x) => x.toString(16).padStart(2, "0"))
+			.join("");
+	}
+	probe.remove();
+	return found;
+}
+
 /** The site's map in a frame: the page of another origin, which only says what was chosen on it. */
 function SpaceMap(props: { readonly address: string; readonly title: string; readonly onOpen: (id: string) => void }) {
 	const { address, title, onOpen } = props;
 	const frame = useRef<HTMLIFrameElement>(null);
-	const [src] = useState(() => address + (kept.map ? `#${kept.map}` : ""));
+	const [src] = useState(() => `${address}&${new URLSearchParams(colours())}${kept.map ? `#${kept.map}` : ""}`);
 	const { t } = useMessages(messages);
 	const [blocked, setBlocked] = useState(false);
 	const open = useRef(onOpen);
 	useLayoutEffect(() => {
 		open.current = onOpen;
 	});
+	// the map wears the colours of Pi's theme, also after a change of it
+	useEffect(() => {
+		let worn = JSON.stringify(colours());
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const look = () => {
+			clearTimeout(timer);
+			timer = setTimeout(() => {
+				const now = colours();
+				if (JSON.stringify(now) === worn) return;
+				worn = JSON.stringify(now);
+				frame.current?.contentWindow?.postMessage({ colours: now }, new URL(address).origin);
+			}, 150);
+		};
+		const seen = new MutationObserver(look);
+		const what = {
+			attributes: true,
+			attributeFilter: [
+				"class",
+				"style",
+				"data-theme",
+				"data-color-scheme",
+				"data-wizards-look",
+				"data-wizards-tone",
+			],
+		};
+		seen.observe(document.documentElement, what);
+		seen.observe(document.body, what);
+		seen.observe(document.head, { childList: true, subtree: true, characterData: true });
+		const system = matchMedia("(prefers-color-scheme: dark)");
+		system.addEventListener("change", look);
+		return () => {
+			clearTimeout(timer);
+			seen.disconnect();
+			system.removeEventListener("change", look);
+		};
+	}, [address]);
 	// a page that was open before the plugin came keeps its old rules for frames until it is loaded again
 	useLayoutEffect(() => {
 		const origin = new URL(address).origin;
@@ -707,6 +932,7 @@ function SpaceMap(props: { readonly address: string; readonly title: string; rea
 		);
 	return (
 		<iframe
+			onLoad={(e) => e.currentTarget.setAttribute("data-here", "")}
 			ref={frame}
 			referrerPolicy="no-referrer"
 			sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
@@ -768,7 +994,7 @@ function PluginRow({
 }) {
 	const { t } = useMessages(messages);
 	return (
-		<li className={styles.row}>
+		<li data-card={row.id} className={styles.row}>
 			<Glyph hue={row.hue} path={row.glyph} />
 			<div className={styles.words}>
 				<button className={styles.name} onClick={onOpen} type="button">
@@ -790,6 +1016,24 @@ function PluginRow({
 			)}
 			<div className={styles.act}>{act}</div>
 		</li>
+	);
+}
+
+/** The large picture. Its box has the shape of the small one that stands in first, so nothing below moves. */
+function Big({ src }: { readonly src: string }) {
+	const [shape, setShape] = useState(() => glide.from?.shape);
+	return (
+		<img
+			alt=""
+			className={styles.big}
+			data-big=""
+			decoding="sync"
+			onLoad={(e) => {
+				if (shape === undefined) setShape(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight);
+			}}
+			ref={(e) => e?.style.setProperty("--shape", String(shape ?? 1.6))}
+			src={src}
+		/>
 	);
 }
 
@@ -848,10 +1092,12 @@ function One(props: {
 				<Text className={styles.quiet}>{t("bringsLong", row.brings - 1)}</Text>
 			) : null}
 			{d !== undefined && !can && !props.installed ? <Text className={styles.quiet}>{t("cantInstall")}</Text> : null}
-			{d === undefined && props.error === undefined ? <Text className={styles.quiet}>{t("loading")}</Text> : null}
-			{props.picture ? <img alt="" className={styles.big} src={props.picture} /> : null}
+			{d === undefined && props.error === undefined ? (
+				<Text className={`${styles.quiet} ${styles.late}`}>{t("loading")}</Text>
+			) : null}
+			{props.picture ? <Big src={props.picture} /> : null}
 			{d ? (
-				<div className={styles.columns}>
+				<div className={`${styles.columns} ${styles.appear}`}>
 					<div className={styles.prose}>
 						{d.readme.length > 0 ? (
 							<Heading level={2} size={4}>
@@ -903,7 +1149,7 @@ function One(props: {
 				</div>
 			) : null}
 			{props.similar && props.similar.length > 0 ? (
-				<section>
+				<section className={styles.appear}>
 					<Heading level={2} size={4}>
 						{t("similar")}
 					</Heading>
@@ -932,10 +1178,41 @@ const mixed = <T,>(list: readonly T[]): T[] =>
 		.sort(([a], [b]) => a - b)
 		.map(([, x]) => x);
 
-/** Material Symbols' “shuffle” (Apache 2.0), which Pi's own icons lack. */
-const ShuffleIcon = () => (
-	<svg aria-hidden="true" fill="currentColor" height="1em" viewBox="0 -960 960 960" width="1em">
-		<path d="M606-160q-13 0-21.5-8.5T576-190q0-13 8.5-21.5T606-220h90L543-372q-9-9-9-21t9-21q9-9 21.5-9.5T586-415l154 153v-91q0-13 8.5-21.5T770-383q13 0 21.5 8.5T800-353v163q0 13-8.5 21.5T770-160H606Zm-436-10q-9-9-9-21t9-21l528-528h-92q-13 0-21.5-8.5T576-770q0-13 8.5-21.5T606-800h164q13 0 21.5 8.5T800-770v163q0 13-8.5 21.5T770-577q-13 0-21.5-8.5T740-607v-90L212-169q-9 9-21 8.5t-21-9.5Zm-1-579q-9-9-9-21.5t9-21.5q9-9 21-9t21 9l205 205q9 9 9.5 21t-8.5 21q-9 9-21.5 9t-21.5-9L169-749Z" />
+const EASE = "cubic-bezier(0.2, 0.7, 0.2, 1)";
+/** The place on screen of the picture a view was left by, and whose it is. */
+type Place = { readonly id: string; readonly box: DOMRect; readonly shape: number };
+const glide: { from: Place | undefined } = { from: undefined };
+function placeOf(e: Element | null | undefined, id: string): Place | undefined {
+	if (!(e instanceof HTMLImageElement) || !e.complete || e.naturalWidth === 0 || !inSight(e)) return undefined;
+	return { id, box: (e.closest("[data-shot]") ?? e).getBoundingClientRect(), shape: e.naturalWidth / e.naturalHeight };
+}
+function inSight(e: Element): boolean {
+	const b = e.getBoundingClientRect();
+	return b.bottom > 0 && b.top < innerHeight;
+}
+
+/** A card turning over until only its edge is left; the next one turns up the same way, backwards. */
+const TURN = { transform: ["perspective(60rem) rotateY(0)", "perspective(60rem) rotateY(90deg)"], opacity: [1, 0.4] };
+const FADE = { opacity: [1, 0] };
+
+/** Lucide's “shuffle” (lucide.dev, ISC licence, © Lucide Icons and Contributors). */
+const ShuffleIcon = ({ ref }: { readonly ref: Ref<SVGSVGElement> }) => (
+	<svg
+		aria-hidden="true"
+		className={styles.shuffle}
+		fill="none"
+		ref={ref}
+		stroke="currentColor"
+		strokeLinecap="round"
+		strokeLinejoin="round"
+		strokeWidth="2"
+		viewBox="0 0 24 24"
+	>
+		<path d="m18 14 4 4-4 4" />
+		<path d="m18 2 4 4-4 4" />
+		<path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" />
+		<path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" />
+		<path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" />
 	</svg>
 );
 

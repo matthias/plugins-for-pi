@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.3]
+
+“List” next to “Map” in the header, and a clearer text in the search field. The map wears the colours of Pi’s theme and uses the whole window. Its tour starts somewhere else each time. The featured plugins turn over like cards on “Shuffle”. Views change softly, and the picture of a plugin glides to its place.
+
 ## [0.2.2]
 
 “Plugins” in the bar at the top leads back to the installed plugins, from every screen of the app. Pi’s Plugins page and the app share one header: a search field in the middle of the bar, with the map next to it. The start page shows two topics with pictures instead of a second block of buttons, and “Shuffle” beside “Featured” shows four others.

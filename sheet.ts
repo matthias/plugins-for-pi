@@ -50,6 +50,8 @@ export const kept: {
 	tops?: { readonly id: string; readonly title: string; readonly plugins: readonly Row[] }[];
 	open?: Opened;
 	scroll: number;
+	/** The view on screen, as the address names it. */
+	view?: string;
 	/** What was chosen on the map, `author/name` or `@author`. */
 	map?: string;
 	/** Whether the plugin on screen was opened from the map. */
