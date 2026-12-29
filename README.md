@@ -25,7 +25,7 @@ Or copy this into a chat in Pi:
 - **Fly through the map:** every plugin with a picture, grouped by category. Choose one, open its details and install it.
 - **Agents can search too:** ask in a chat for “a plugin that reviews pull requests”. The two tools only read. Switch them off under Settings, Plugin Directory.
 
-Only owners of a Pi see the app. Open it from Home, with “Find plugins” in Pi’s Settings (below Plugins) or at the top of the Plugins page, or with ⌘K and “Open Plugin Directory”.
+Only owners of a Pi see the app. Open it from Home, with “Find plugins” in Pi’s Settings (below Plugins), with the search at the top of the Plugins page, or with ⌘K and “Open Plugin Directory”.
 
 ## What it sends
 

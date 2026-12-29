@@ -44,6 +44,10 @@ export const kept: {
 	ask?: Ask;
 	found?: Shown;
 	start?: Start;
+	/** The four on show under “Featured”, and those shown before. */
+	four?: readonly Row[];
+	seen: Set<string>;
+	tops?: { readonly id: string; readonly title: string; readonly plugins: readonly Row[] }[];
 	open?: Opened;
 	scroll: number;
 	/** What was chosen on the map, `author/name` or `@author`. */
@@ -53,5 +57,6 @@ export const kept: {
 	pictures: Map<string, string>;
 } = {
 	scroll: 0,
+	seen: new Set(),
 	pictures: new Map(),
 };

@@ -49,7 +49,14 @@ export type Topic = Static<typeof Topic>;
 export const ListRow = obj({ id: str(), title: str(), text: str(), plugins: int() });
 export type ListRow = Static<typeof ListRow>;
 
-export const Start = obj({ plugins: int(), topics: arr(Topic), lists: arr(ListRow), featured: arr(Row), map: str() });
+export const Start = obj({
+	plugins: int(),
+	topics: arr(Topic),
+	lists: arr(ListRow),
+	featured: arr(Row),
+	picks: arr(Row),
+	map: str(),
+});
 export type Start = Static<typeof Start>;
 export const Found = obj({ total: int(), weak: bool(), more: bool(), plugins: arr(Row) });
 export type Found = Static<typeof Found>;

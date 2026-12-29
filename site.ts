@@ -110,6 +110,7 @@ export async function start(): Promise<Start> {
 			plugins: whole(l.plugins),
 		})),
 		featured: rows(x.featured, 12),
+		picks: rows(x.picks, 120),
 		map: `${SITE}/map?in=pi`,
 	};
 	kept = { at: Date.now(), start: answer };

@@ -13,14 +13,15 @@ import {
 	useCommand,
 	useLinkHref,
 	useMessages,
+	useNarrowViewport,
 	ValueRow,
 } from "@earendil-works/pi-roam/v1/web";
 import { PluginsApp, TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
 import { switchesPage } from "@earendil-works/pi-roam/v1/web/harness";
 import { type HomeTileProps, homePart, type PixelGlyph } from "@earendil-works/pi-roam/v1/web/home";
 import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
-import { useLayoutEffect } from "react";
-import { DIRECTORY_PAGE, DirectoryView, directoryRoute, useOwner } from "./app.tsx";
+import { useLayoutEffect, useState } from "react";
+import { askFor, BarSearch, DIRECTORY_PAGE, DirectoryView, directoryRoute, useOwner } from "./app.tsx";
 import { DirectoryApp, DirectoryTools, TOOLS } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { directoryPlugin } from "./plugin.ts";
@@ -63,13 +64,28 @@ function SettingRow() {
 	return <ValueRow Icon={SearchIcon} href={href(DIRECTORY_PAGE)} label={t("find")} />;
 }
 
-/** The way here from Pi's own Plugins page, which has no place for others: a control in the bar while it is open. */
+/** The way here from Pi's own Plugins page, which has no place for others: a search in the middle of the bar and the
+ * map, or on a phone, which has no room for them, a link. */
 function OnPluginsPage() {
 	const { t } = useMessages(messages);
 	const href = useLinkHref();
 	const route = useRoute();
 	const owner = useOwner();
+	const narrow = useNarrowViewport();
+	const [words, setWords] = useState("");
 	if (!owner || route.kind !== "home" || route.app?.app !== PluginsApp) return null;
+	if (!narrow)
+		return (
+			<BarSearch
+				onChange={setWords}
+				onSubmit={() => {
+					askFor(words.trim());
+					setWords("");
+					navigate(DIRECTORY_PAGE);
+				}}
+				value={words}
+			/>
+		);
 	return (
 		<TitleBarItem id={directoryPlugin.id("find")}>
 			<ButtonLink hierarchy="tertiary" href={href(DIRECTORY_PAGE)}>

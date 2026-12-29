@@ -167,6 +167,11 @@
 	text-decoration: underline;
 	text-underline-offset: 3px;
 }
+.beside {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
 .bar {
 	display: flex;
 	flex-wrap: wrap;
@@ -383,4 +388,18 @@
 		margin-inline: -1.25rem;
 		padding-inline: 1.25rem;
 	}
+}
+/* In the bar of Pi's Plugins page: in the middle of the window, whatever stands beside it. */
+.barSearch {
+	position: absolute;
+	inset-inline: 0;
+	margin-inline: auto;
+	inline-size: min(38rem, 100vw - 24rem);
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+}
+.barSearch > :first-child {
+	flex: 1;
+	min-inline-size: 0;
 }
