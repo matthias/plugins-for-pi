@@ -1,6 +1,6 @@
 // roam-test: keeps no state
 // The server part: the owner's answer about counting (kept), the directory for the owner's page and for the agents'
-// tools, and the tools' switches. All requests to pi-roam-plugins.sh start here.
+// tools, and the tools' switches. All requests to plugins-for-pi.directory start here.
 import {
 	allow,
 	constant,

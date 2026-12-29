@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.0]
+
+The directory has a new name and address: plugins-for-pi.directory. Older versions keep working for now, please update.
+
 ## [0.2.5]
 
 The site’s name at the bottom of the start page is a link, and one to its privacy page stands beside it.

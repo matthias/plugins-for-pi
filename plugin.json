@@ -1,9 +1,9 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "piplugins.directory",
-	"version": "0.2.5",
+	"version": "0.3.0",
 	"title": "Plugin Directory",
-	"description": "Find, check and install Pi Roam plugins from pi-roam-plugins.sh, by yourself or with an agent.",
+	"description": "Find, check and install Pi Roam plugins from plugins-for-pi.directory, by yourself or with an agent.",
 	"icon": "search",
 	"requires": ["pi.control", "pi.chrome", "pi.home", "pi.harness"]
 }

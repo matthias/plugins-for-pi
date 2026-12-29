@@ -103,7 +103,7 @@ const Search = obj({
 	page: opt(int({ min: 1, max: 99 })),
 });
 
-/** The directory for the Pi's owner: the Pi's server asks pi-roam-plugins.sh, the page never does. */
+/** The directory for the Pi's owner: the Pi's server asks plugins-for-pi.directory, the page never does. */
 export const Directory = directoryPlugin.remote("directory", {
 	version: 1,
 	params: {},

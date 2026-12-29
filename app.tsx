@@ -776,13 +776,18 @@ function Browse(props: {
 						</section>
 						<footer className={styles.foot}>
 							<Text className={styles.quiet}>
-								<a className={styles.site} href="https://pi-roam-plugins.sh" rel="noreferrer" target="_blank">
-									pi-roam-plugins.sh
+								<a
+									className={styles.site}
+									href="https://plugins-for-pi.directory"
+									rel="noreferrer"
+									target="_blank"
+								>
+									plugins-for-pi.directory
 								</a>{" "}
 								{t("independent")}{" "}
 								<a
 									className={styles.site}
-									href="https://pi-roam-plugins.sh/privacy"
+									href="https://plugins-for-pi.directory/privacy"
 									rel="noreferrer"
 									target="_blank"
 								>

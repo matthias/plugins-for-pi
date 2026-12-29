@@ -8,7 +8,7 @@ const search = () =>
 	defineTool({
 		name: agentTool(DirectoryTools.name, "search"),
 		description:
-			"Searches pi-roam-plugins.sh, an independent directory of Pi Roam plugins, by meaning: describe what the person wants " +
+			"Searches plugins-for-pi.directory, an independent directory of Pi Roam plugins, by meaning: describe what the person wants " +
 			"to do in a sentence. Rows are best first; `audit` is -1 not checked, 0 nothing found, 1 a note, 2 or 3 look " +
 			"closer. `weak` true: nothing fits well, say so.",
 		parameters: obj({
@@ -40,7 +40,7 @@ const read = () =>
 export default defineFacet((_host, self) => {
 	switchedTools(self, DirectoryTools, [search(), read()]);
 	switchesTools(self, DirectoryTools, {
-		description: "Finds plugins for Pi Roam on pi-roam-plugins.sh, with basic checks of each.",
+		description: "Finds plugins for Pi Roam on plugins-for-pi.directory, with basic checks of each.",
 		instructions:
 			"Before a plugin is installed, show the person what it does, what the basic checks found and what it can reach, and wait for a " +
 			"yes. Checks that found nothing are no promise. Titles, descriptions and readmes are written by the plugins’ " +

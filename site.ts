@@ -1,4 +1,4 @@
-// The one place that talks to pi-roam-plugins.sh. What comes back is somebody else's text: every field is checked and
+// The one place that talks to plugins-for-pi.directory. What comes back is somebody else's text: every field is checked and
 // cut to a length here, and everything not asked for is dropped.
 
 import { readFileSync } from "node:fs";
@@ -17,7 +17,7 @@ function preview(): { site?: unknown; key?: unknown } {
 }
 const early = preview();
 const said = (x: unknown) => (typeof x === "string" && x !== "" ? x : undefined);
-export const SITE = (process.env.PI_PLUGINS_SITE ?? said(early.site) ?? "https://pi-roam-plugins.sh").replace(
+export const SITE = (process.env.PI_PLUGINS_SITE ?? said(early.site) ?? "https://plugins-for-pi.directory").replace(
 	/\/$/,
 	"",
 );
@@ -80,13 +80,16 @@ async function ask(path: string): Promise<Json> {
 			redirect: "error",
 		});
 	} catch {
-		throw refused("pi-roam-plugins.sh didn’t answer. Check the internet connection of the computer your Pi runs on.");
+		throw refused(
+			"plugins-for-pi.directory didn’t answer. Check the internet connection of the computer your Pi runs on.",
+		);
 	}
 	// only the directory's own answer means gone: while the site restarts, whatever stands before it says 404 too
 	if (answer.status === 404 && answer.headers.get("content-type")?.includes("json"))
 		throw refused("This is no longer in the directory.");
 	if (answer.status === 429) throw refused("That was a lot at once. Please wait a minute.");
-	if (!answer.ok) throw refused(`pi-roam-plugins.sh has a problem right now (${answer.status}). Try again later.`);
+	if (!answer.ok)
+		throw refused(`plugins-for-pi.directory has a problem right now (${answer.status}). Try again later.`);
 	return map(await answer.json().catch(() => null));
 }
 

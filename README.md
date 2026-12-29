@@ -1,6 +1,6 @@
 # Plugin Directory
 
-Find, check and install plugins from [pi-roam-plugins.sh](https://pi-roam-plugins.sh) without leaving Pi.
+Find, check and install plugins from [plugins-for-pi.directory](https://plugins-for-pi.directory) without leaving Pi.
 
 ![The Plugin Directory in Pi: a search field, categories, featured plugins and topics](picture.png)
 
@@ -29,9 +29,9 @@ Only owners of a Pi see the app. Open it from Home, with “Find plugins” in P
 
 ## What it sends
 
-Your Pi’s server asks pi-roam-plugins.sh for searches, plugins and pictures. Searches aren’t stored. The map is a page of the site: when you open it, your browser loads it from there directly.
+Your Pi’s server asks plugins-for-pi.directory for searches, plugins and pictures. Searches aren’t stored. The map is a page of the site: when you open it, your browser loads it from there directly.
 
-Counting installs is off. If you say yes, each install and removal in the app sends the plugin’s id, its version, and which of the two it was. The site adds that to a daily total. It gets no name and no number for you or your Pi. Plugins you open count as opened, also as a daily total: see the [privacy page](https://pi-roam-plugins.sh/privacy). You can stop it at the bottom of the app.
+Counting installs is off. If you say yes, each install and removal in the app sends the plugin’s id, its version, and which of the two it was. The site adds that to a daily total. It gets no name and no number for you or your Pi. Plugins you open count as opened, also as a daily total: see the [privacy page](https://plugins-for-pi.directory/privacy). You can stop it at the bottom of the app.
 
 ## Needs
 

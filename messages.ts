@@ -15,7 +15,7 @@ export const messages = directoryPlugin.messages({
 		map: "Map",
 		mapReload: "Reload this page once to see the map.",
 		reload: "Reload",
-		mapTitle: "Map of all plugins, from pi-roam-plugins.sh",
+		mapTitle: "Map of all plugins, from plugins-for-pi.directory",
 		searchHint: "Describe what Pi should do …",
 		all: "All",
 		sortLabel: "Order",
@@ -48,7 +48,7 @@ export const messages = directoryPlugin.messages({
 		remove: "Remove",
 		github: "GitHub",
 		npm: "npm",
-		page: "On pi-roam-plugins.sh",
+		page: "On plugins-for-pi.directory",
 		manage: "Manage in Plugins",
 		cantInstall: "The directory knows no way to install this one. Its repository may say how.",
 		about: "About",
@@ -89,7 +89,7 @@ export const messages = directoryPlugin.messages({
 		doneRestart: "Restart Pi to finish.",
 		askCount: "Count this install?",
 		askCountText:
-			"It helps others see what is used. pi-roam-plugins.sh then gets the plugin’s name, its version and whether you installed or removed it, for plugins you install here. No name, no number for you or your Pi, no searches.",
+			"It helps others see what is used. plugins-for-pi.directory then gets the plugin’s name, its version and whether you installed or removed it, for plugins you install here. No name, no number for you or your Pi, no searches.",
 		countYes: "Yes, count mine",
 		countNo: "No",
 		countOn: "Your installs are counted, without your name.",
@@ -103,7 +103,7 @@ export const messages = directoryPlugin.messages({
 		independent:
 			"is independent and not made by Earendil. Searches go there without your name and aren’t stored. The map is a page of the site and loads in your browser when you open it.",
 		toolsNote:
-			"Agents can search pi-roam-plugins.sh for plugins and read about them. They can’t install with these tools.",
+			"Agents can search plugins-for-pi.directory for plugins and read about them. They can’t install with these tools.",
 		toolsHidden: "Disabled here: agents here and below can’t search the directory.",
 		toolSearch: "Search for plugins",
 		toolRead: "Read about a plugin",
