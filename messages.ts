@@ -10,6 +10,8 @@ export const messages = directoryPlugin.messages({
 		open: "Open Plugin Directory",
 		find: "Find plugins",
 		map: "Map",
+		mapReload: "Reload this page once to see the map.",
+		reload: "Reload",
 		mapTitle: "Map of all plugins, from pi-roam-plugins.sh",
 		searchHint: "What should Pi be able to do?",
 		all: "All",

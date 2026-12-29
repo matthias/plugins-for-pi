@@ -499,10 +499,21 @@ function SpaceMap(props: { readonly address: string; readonly title: string; rea
 	const { address, title, onOpen } = props;
 	const frame = useRef<HTMLIFrameElement>(null);
 	const [src] = useState(() => address + (kept.map ? `#${kept.map}` : ""));
+	const { t } = useMessages(messages);
+	const [blocked, setBlocked] = useState(false);
 	const open = useRef(onOpen);
 	useLayoutEffect(() => {
 		open.current = onOpen;
 	});
+	// a page that was open before the plugin came keeps its old rules for frames until it is loaded again
+	useLayoutEffect(() => {
+		const origin = new URL(address).origin;
+		const refused = (e: SecurityPolicyViolationEvent) => {
+			if (e.effectiveDirective === "frame-src" && e.blockedURI.startsWith(origin)) setBlocked(true);
+		};
+		document.addEventListener("securitypolicyviolation", refused);
+		return () => document.removeEventListener("securitypolicyviolation", refused);
+	}, [address]);
 	useEffect(() => {
 		const origin = new URL(address).origin;
 		const hear = (e: MessageEvent) => {
@@ -515,6 +526,15 @@ function SpaceMap(props: { readonly address: string; readonly title: string; rea
 		globalThis.addEventListener("message", hear);
 		return () => globalThis.removeEventListener("message", hear);
 	}, [address]);
+	if (blocked)
+		return (
+			<div className={styles.reload}>
+				<Text>{t("mapReload")}</Text>
+				<Button hierarchy="primary" onClick={() => globalThis.location.reload()}>
+					{t("reload")}
+				</Button>
+			</div>
+		);
 	return (
 		<iframe
 			ref={frame}
