@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.4.0]
+
+The search field offers suggestions while you type, on Pi’s Plugins page and in the app: authors after “@”, by user name or real name, texts to finish with, and on the Plugins page plugins to open right away. Arrow keys and Enter choose one.
+
 ## [0.3.1]
 
 The repository is now github.com/matthias/plugins-for-pi. The old address leads there.

@@ -19,7 +19,7 @@ Or copy this into a chat in Pi:
 
 ## What it does
 
-- **Search by what you want to do**, or browse by category, by topic, by new and by stars.
+- **Search by what you want to do**, with suggestions while you type (“@” finds authors), or browse by category, by topic, by new and by stars.
 - **See the basic checks first:** what a program found in the code, and what the plugin can reach.
 - **Install through Pi:** Pi looks the plugin up, shows what is in it, and installs it when you press Install. Plugins that sit in a folder of a larger repository are downloaded at the commit the directory checked.
 - **Fly through the map:** every plugin with a picture, grouped by category. Choose one, open its details and install it.
@@ -29,7 +29,7 @@ Only owners of a Pi see the app. Open it from Home, with “Find plugins” in P
 
 ## What it sends
 
-Your Pi’s server asks plugins-for-pi.directory for searches, plugins and pictures. Searches aren’t stored. The map is a page of the site: when you open it, your browser loads it from there directly.
+Your Pi’s server asks plugins-for-pi.directory for searches, suggestions while you type, plugins and pictures. Searches aren’t stored. The map is a page of the site: when you open it, your browser loads it from there directly.
 
 Counting installs is off. If you say yes, each install and removal in the app sends the plugin’s id, its version, and which of the two it was. The site adds that to a daily total. It gets no name and no number for you or your Pi. Plugins you open count as opened, also as a daily total: see the [privacy page](https://plugins-for-pi.directory/privacy). You can stop it at the bottom of the app.
 

@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
-import type { Detail, Found, Row, Start } from "./contract.ts";
+import type { Detail, Found, Offers, Row, Start } from "./contract.ts";
 import { refused } from "./refused.ts";
 
 /** Another address and its key, only until the site opens: `{ "site": …, "key": … }`, since an app's Pi gets no variables. */
@@ -127,6 +127,37 @@ export async function search({ q, topic, sort, page }: Asked): Promise<Found> {
 	if (sort && sort !== "best") p.set("sort", sort);
 	const x = await ask(`/search?${p}`);
 	return { total: whole(x.total), weak: x.weak === true, more: x.more === true, plugins: rows(x.plugins) };
+}
+
+const offered = new Map<string, { at: number; offers: Offers }>();
+export async function complete(q: string): Promise<Offers> {
+	const had = offered.get(q);
+	if (had !== undefined && Date.now() - had.at < 5 * 60_000) return had.offers;
+	const x = await ask(`/complete?${new URLSearchParams({ q })}`);
+	const offers: Offers = {
+		authors: all(x.authors, 5)
+			.map((a) => ({
+				ask: text(a.ask),
+				name: text(a.name, 80),
+				own: maybe(a.own, 80),
+				plugins: whole(a.plugins),
+			}))
+			.filter((a) => a.ask !== "" && a.name !== ""),
+		words: words(x.words, 5).filter((w) => w !== ""),
+		plugins: all(x.plugins, 4)
+			.map((p) => ({
+				id: text(p.id, 200),
+				title: text(p.title, 120),
+				text: text(p.text, 200),
+				author: text(p.author, 80),
+				glyph: drawing(p.glyph),
+				hue: whole(p.hue),
+			}))
+			.filter((p) => /^[^/]+\/[^/]+$/.test(p.id) && p.title !== ""),
+	};
+	if (offered.size >= 200) offered.delete(offered.keys().next().value as string);
+	offered.set(q, { at: Date.now(), offers });
+	return offers;
 }
 
 export async function list(id: string) {

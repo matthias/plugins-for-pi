@@ -62,6 +62,7 @@ export default defineFacet((host) => {
 				share: self.derive([store.answer], ([a]) => a.share),
 				start: () => site.start(),
 				search: (args) => site.search(args),
+				complete: ({ q }) => site.complete(q),
 				list: ({ id }) => site.list(id),
 				plugin: ({ id }) => site.plugin(id),
 				pictures: async ({ paths }) => {

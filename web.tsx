@@ -6,6 +6,7 @@ import {
 	appView,
 	CheckRow,
 	command,
+	homePath,
 	navigate,
 	PiSettings,
 	pageHold,
@@ -82,8 +83,12 @@ function OnPluginsPage() {
 					if (words.trim() !== "") askFor(words.trim());
 					setWords("");
 				}}
-				onSubmit={() => {
-					askFor(words.trim());
+				onOpen={(id) => {
+					setWords("");
+					navigate(homePath(id.split("/"), DirectoryApp));
+				}}
+				onSubmit={(q) => {
+					askFor(q.trim());
 					setWords("");
 					navigate(DIRECTORY_PAGE);
 				}}

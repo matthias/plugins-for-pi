@@ -16,6 +16,7 @@ export const messages = directoryPlugin.messages({
 		mapReload: "Reload this page once to see the map.",
 		reload: "Reload",
 		mapTitle: "Map of all plugins, from plugins-for-pi.directory",
+		offers: "Suggestions",
 		searchHint: "Describe what Pi should do …",
 		all: "All",
 		sortLabel: "Order",

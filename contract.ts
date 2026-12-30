@@ -60,6 +60,13 @@ export const Start = obj({
 export type Start = Static<typeof Start>;
 export const Found = obj({ total: int(), weak: bool(), more: bool(), plugins: arr(Row) });
 export type Found = Static<typeof Found>;
+/** What the search field offers while somebody types. `ask` is the text for the field, `own` an author's real name. */
+export const Offers = obj({
+	authors: arr(obj({ ask: str(), name: str(), own: orNull, plugins: int() })),
+	words: arr(str()),
+	plugins: arr(obj({ id: str(), title: str(), text: str(), author: str(), glyph: str(), hue: int() })),
+});
+export type Offers = Static<typeof Offers>;
 export const OneList = obj({ title: str(), text: str(), plugins: arr(Row) });
 
 export const Finding = obj({ level: int(), text: str(), means: orNull, file: orNull });
@@ -113,6 +120,7 @@ export const Directory = directoryPlugin.remote("directory", {
 	methods: {
 		start: method(obj({}), Start),
 		search: method(Search, Found),
+		complete: method(obj({ q: str({ max: 300 }) }), Offers),
 		list: method(obj({ id: str({ max: 100 }) }), OneList),
 		plugin: method(obj({ id: Id }), Detail),
 		/** Pictures as data addresses: the page may load none from elsewhere. One that can't be had is left out. */

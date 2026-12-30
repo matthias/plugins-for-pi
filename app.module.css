@@ -447,3 +447,69 @@ img.thumb {
 .site:hover {
 	text-decoration: underline;
 }
+.finder {
+	display: grid;
+}
+/* What the search field offers, in the browser's top layer: the bar would cut it off. */
+.offers {
+	position: fixed;
+	inset: auto;
+	box-sizing: border-box;
+	margin: 0;
+	max-block-size: min(30rem, 70vh);
+	overflow: auto;
+	padding: 0.25rem;
+	border: 1px solid var(--semantic-color-border-edge);
+	border-radius: 0.75rem;
+	background: var(--semantic-color-background-surface);
+	box-shadow: var(--semantic-shadow-popup);
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+}
+.offer {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	min-block-size: 2.25rem;
+	padding: 0.25rem 0.625rem;
+	border-radius: 0.5rem;
+	cursor: pointer;
+}
+.offer > svg {
+	flex: none;
+	inline-size: 1.1rem;
+	block-size: 1.1rem;
+	color: var(--semantic-color-text-secondary);
+}
+.offer:hover,
+.offer[aria-selected="true"] {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+.offer small,
+.offerText > span {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+.offer small {
+	flex: none;
+	max-inline-size: 40%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.offerText {
+	flex: 1;
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.offerText b {
+	font-weight: 600;
+	margin-inline-end: 0.5rem;
+}
+@media (max-width: 640px) {
+	.offer {
+		min-block-size: 2.75rem;
+	}
+}

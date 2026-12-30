@@ -1,6 +1,6 @@
 // The app: search with topics and orders, featured plugins and lists to start from, one plugin in full. The search
 // runs on the Pi's server; pictures arrive as data, since a Pi page loads nothing from elsewhere.
-import { Button, ButtonLink, Chip, Heading, Search, SegmentedControl, Text } from "@earendil-works/elanor-react";
+import { Button, ButtonLink, Chip, Heading, SegmentedControl, Text } from "@earendil-works/elanor-react";
 import { ControlPlugins, type SourceRow } from "@earendil-works/pi-roam/v1/control";
 import {
 	type AppProps,
@@ -35,6 +35,8 @@ import {
 } from "react";
 import styles from "./app.module.css";
 import { type Detail, Directory, DirectoryApp, type Row, type Sort, type Start } from "./contract.ts";
+import { Finder } from "./finder.tsx";
+import { Glyph } from "./glyph.tsx";
 import { InstallSheet, RemoveSheet } from "./install.tsx";
 import { messages } from "./messages.ts";
 import { directoryPlugin } from "./plugin.ts";
@@ -131,7 +133,10 @@ const START: Ask = { q: "", topic: "", sort: "best", list: "" };
 export function BarSearch(props: {
 	readonly value: string;
 	readonly onChange: (words: string) => void;
-	readonly onSubmit: () => void;
+	/** Enter, or an offered text was chosen. */
+	readonly onSubmit: (words: string) => void;
+	/** A plugin among the offers was chosen; without this only texts and authors are offered. */
+	readonly onOpen?: (id: string) => void;
 	/** List or Map was pressed. */
 	readonly onLeave?: () => void;
 	readonly focus?: boolean;
@@ -146,14 +151,15 @@ export function BarSearch(props: {
 				className={styles.barSearch}
 				onSubmit={(e) => {
 					e.preventDefault();
-					props.onSubmit();
+					props.onSubmit(props.value);
 				}}
 			>
-				<Search
-					aria-label={t("find")}
-					autoFocus={props.focus === true}
-					maxLength={300}
-					onChange={(e) => props.onChange(e.currentTarget.value)}
+				<Finder
+					focus={props.focus === true}
+					label={t("find")}
+					onChange={props.onChange}
+					onOpen={props.onOpen}
+					onSubmit={props.onSubmit}
 					placeholder={t("barHint")}
 					value={props.value}
 				/>
@@ -529,7 +535,10 @@ function Browse(props: {
 				toResults();
 			}}
 			onLeave={keepPlace}
-			onSubmit={toResults}
+			onSubmit={(words) => {
+				setTyped(words);
+				toResults();
+			}}
 			shows={onMap ? "map" : id === "" && topic === "" ? "list" : undefined}
 			value={typed}
 		/>
@@ -610,12 +619,12 @@ function Browse(props: {
 						<div className={styles.head}>
 							{narrow ? (
 								<div className={styles.find}>
-									<Search
-										aria-label={t("searchHint")}
-										autoFocus
+									<Finder
 										className={styles.field}
-										maxLength={300}
-										onChange={(e) => setTyped(e.currentTarget.value)}
+										focus
+										label={t("searchHint")}
+										onChange={setTyped}
+										onSubmit={setTyped}
 										placeholder={t("searchHint")}
 										value={typed}
 									/>
@@ -973,16 +982,6 @@ function Topic({
 		<button aria-pressed={on} className={styles.topic} onClick={onClick} type="button">
 			{children}
 		</button>
-	);
-}
-
-export function Glyph({ path, hue, plain }: { readonly path: string; readonly hue: number; readonly plain?: boolean }) {
-	return (
-		<span className={plain ? styles.icon : styles.tile} ref={(e) => e?.style.setProperty("--h", String(hue))}>
-			<svg aria-hidden="true" viewBox="0 -960 960 960">
-				<path d={path} />
-			</svg>
-		</span>
 	);
 }
 
