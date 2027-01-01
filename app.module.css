@@ -282,6 +282,13 @@
 	align-items: center;
 	gap: 0.5rem;
 }
+/* the one button that counts on a plugin's page: larger, with the theme's own colour and corners */
+.buttons .install {
+	min-block-size: 2.5rem;
+	margin-inline-end: 0.5rem;
+	padding-inline: 1rem 1.25rem;
+	font-weight: 600;
+}
 .big {
 	inline-size: min(100%, 28rem * var(--shape, 1.6));
 	aspect-ratio: var(--shape, 1.6);

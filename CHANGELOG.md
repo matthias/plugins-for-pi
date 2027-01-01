@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.4.1]
+
+The Install button on a plugin’s page is larger and has an icon. The start page shows what is trending on GitHub instead of plugins picked by hand.
+
 ## [0.4.0]
 
 The search field offers suggestions while you type, on Pi’s Plugins page and in the app: authors after “@”, by user name or real name, texts to finish with, and on the Plugins page plugins to open right away. Arrow keys and Enter choose one.

@@ -6,6 +6,7 @@ import {
 	type AppProps,
 	ArrowBackIcon,
 	CheckIcon,
+	DownloadIcon,
 	ErrorLine,
 	homePath,
 	NotAvailable,
@@ -434,7 +435,9 @@ function Browse(props: {
 		return (
 			<Button
 				aria-label={t("installTitle", row.title)}
+				className={detail === undefined ? undefined : styles.install}
 				hierarchy={detail === undefined ? "secondary" : "primary"}
+				iconStart={detail === undefined ? undefined : <DownloadIcon />}
 				onClick={(e) => {
 					e.stopPropagation();
 					setJob({ kind: "install", row, step: "new" });

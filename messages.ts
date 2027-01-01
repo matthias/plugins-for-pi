@@ -25,7 +25,7 @@ export const messages = directoryPlugin.messages({
 		sortUpdated: "Updated",
 		sortNew: "New",
 		sortStars: "Stars",
-		featured: "Featured",
+		featured: "Trending",
 		shuffle: "Shuffle",
 		lists: "Topics",
 		wholeTopic: "Show all",
